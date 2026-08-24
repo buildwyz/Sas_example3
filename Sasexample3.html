@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger — Gym Business Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --cream: #F4EFE4;
+    --cream-deep: #ECE4D3;
+    --card: #FCFAF4;
+    --brown-900: #2A2119;
+    --brown-700: #4A3D32;
+    --brown-500: #766252;
+    --brown-300: #A6957F;
+    --hairline: #DCD1BC;
+    --purple: #6E5A82;
+    --purple-deep: #4B3A5C;
+    --purple-tint: #EFE9F3;
+    --gold: #B4893C;
+    --gold-soft: #D9B26A;
+    --green: #4C7A5E;
+    --red: #A2503F;
+    --shadow: 0 1px 2px rgba(42,33,25,0.04), 0 8px 24px -12px rgba(42,33,25,0.12);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--brown-900);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  ::selection{background:var(--purple-tint); color:var(--purple-deep);}
+
+  .display{font-family:'Fraunces', serif;}
+
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{
+    max-width:1320px;
+    margin:0 auto;
+    padding:0 40px;
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(244,239,228,0.92);
+    backdrop-filter:none;
+    border-bottom:1px solid var(--hairline);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 40px;
+    max-width:1320px; margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .brand-mark{
+    width:30px; height:30px;
+    border:1.5px solid var(--brown-900);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:600; font-size:15px;
+    border-radius:2px;
+    color:var(--brown-900);
+    position:relative;
+  }
+  .brand-mark::after{
+    content:"";
+    position:absolute; bottom:-1.5px; right:-1.5px;
+    width:6px; height:6px; background:var(--gold);
+  }
+  .brand-name{
+    font-family:'Fraunces', serif; font-weight:600; font-size:20px; letter-spacing:-0.01em;
+  }
+  .brand-tag{
+    font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--brown-500);
+    border-left:1px solid var(--hairline); padding-left:10px; margin-left:2px;
+  }
+  nav.links{
+    display:flex; gap:34px;
+    font-size:14px; font-weight:500; color:var(--brown-700);
+  }
+  nav.links a{position:relative; padding:6px 0; transition:color .15s;}
+  nav.links a:hover{color:var(--brown-900);}
+  nav.links a.active{color:var(--brown-900);}
+  nav.links a.active::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:var(--gold);
+  }
+  .nav-actions{display:flex; align-items:center; gap:14px;}
+  .avatar{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--purple); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:600; font-family:'Fraunces',serif;
+    border:1.5px solid var(--cream);
+    box-shadow:0 0 0 1px var(--hairline);
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 20px;
+    font-size:13.5px; font-weight:600;
+    border-radius:3px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .15s ease;
+    font-family:'Inter',sans-serif;
+    white-space:nowrap;
+  }
+  .btn-primary{
+    background:var(--purple); color:#fff;
+  }
+  .btn-primary:hover{background:var(--purple-deep);}
+  .btn-ghost{
+    background:transparent; color:var(--brown-900); border-color:var(--brown-900);
+  }
+  .btn-ghost:hover{background:var(--brown-900); color:var(--cream);}
+  .btn-sm{padding:8px 14px; font-size:12.5px;}
+  .btn-gold{
+    background:transparent; color:var(--gold); border:1px solid var(--gold-soft);
+  }
+  .btn-gold:hover{background:var(--gold); color:#fff; border-color:var(--gold);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:64px 0 48px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .hero-top{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:40px;
+    margin-bottom:40px;
+  }
+  .eyebrow{
+    font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--purple); font-weight:600; margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:""; width:16px; height:1px; background:var(--gold);}
+  .hero h1{
+    font-size:44px; line-height:1.08; font-weight:500; letter-spacing:-0.015em;
+    max-width:640px; color:var(--brown-900);
+  }
+  .hero h1 em{font-style:italic; font-weight:400; color:var(--purple-deep);}
+  .hero-sub{
+    max-width:340px; font-size:14.5px; color:var(--brown-500); line-height:1.65;
+    text-align:right;
+  }
+  .hero-actions{display:flex; gap:12px; justify-content:flex-end; margin-top:18px;}
+
+  /* summary strip */
+  .summary-strip{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;
+    border:1px solid var(--hairline);
+    background:var(--card);
+    box-shadow:var(--shadow);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .summary-cell{
+    padding:26px 26px;
+    border-right:1px solid var(--hairline);
+    position:relative;
+  }
+  .summary-cell:last-child{border-right:none;}
+  .summary-cell .label{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.09em; color:var(--brown-500); font-weight:600;
+    margin-bottom:10px;
+  }
+  .summary-cell .value{
+    font-family:'Fraunces', serif; font-size:30px; font-weight:500; color:var(--brown-900);
+    letter-spacing:-0.01em;
+    display:flex; align-items:baseline; gap:4px;
+  }
+  .summary-cell.hero-cell .value{font-size:38px;}
+  .summary-cell .sub{
+    margin-top:8px; font-size:12.5px; font-weight:600;
+    display:flex; align-items:center; gap:5px;
+  }
+  .up{color:var(--green);}
+  .down{color:var(--red);}
+  .flat{color:var(--brown-500);}
+  .sparkline{margin-top:12px; display:block;}
+  .mini-fig{font-size:10px; color:var(--brown-300); font-family:'IBM Plex Mono',monospace; margin-top:2px;}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:56px 0;}
+  section.tight{padding:44px 0;}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:28px; gap:24px;
+  }
+  .section-head .kicker{
+    font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:8px;
+  }
+  .section-head h2{
+    font-family:'Fraunces',serif; font-weight:500; font-size:26px; color:var(--brown-900); letter-spacing:-0.01em;
+  }
+  .section-head p{font-size:13.5px; color:var(--brown-500); max-width:420px; text-align:right;}
+  .divider{border:none; border-top:1px solid var(--hairline); margin:0;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--hairline);
+    border-radius:4px;
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- CHARTS ROW ---------- */
+  .charts-grid{
+    display:grid;
+    grid-template-columns:1.6fr 1fr;
+    gap:24px;
+  }
+  .chart-card{padding:28px 28px 20px;}
+  .chart-card .head{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;
+  }
+  .chart-card h3{
+    font-family:'Fraunces',serif; font-size:18px; font-weight:500;
+  }
+  .chart-legend{display:flex; gap:16px; font-size:12px; color:var(--brown-500); font-weight:500;}
+  .legend-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px;}
+  .toggle-group{display:flex; border:1px solid var(--hairline); border-radius:3px; overflow:hidden;}
+  .toggle-group button{
+    background:transparent; border:none; padding:6px 12px; font-size:12px; font-weight:600; color:var(--brown-500); cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .toggle-group button.active{background:var(--purple); color:#fff;}
+  .chart-canvas-wrap{height:280px; margin-top:16px;}
+
+  /* funnel */
+  .funnel-card{padding:28px;}
+  .funnel-row{
+    display:grid; grid-template-columns:110px 1fr 60px; align-items:center; gap:14px;
+    padding:13px 0;
+    border-bottom:1px solid var(--hairline);
+  }
+  .funnel-row:last-child{border-bottom:none;}
+  .funnel-label{font-size:13px; font-weight:600; color:var(--brown-700);}
+  .funnel-bar-track{background:var(--cream-deep); border-radius:2px; height:14px; position:relative; overflow:hidden;}
+  .funnel-bar-fill{
+    height:100%; border-radius:2px;
+    background:linear-gradient(90deg, var(--purple), var(--purple-deep));
+  }
+  .funnel-pct{font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:right; color:var(--brown-900); font-weight:600;}
+
+  /* ---------- PLANS / TRAINERS ---------- */
+  .split-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  .panel{padding:28px;}
+  .panel h3{
+    font-family:'Fraunces',serif; font-size:18px; font-weight:500; margin-bottom:4px;
+  }
+  .panel .panel-note{font-size:12.5px; color:var(--brown-500); margin-bottom:20px;}
+
+  .plan-row{
+    display:grid; grid-template-columns:26px 1fr auto auto; align-items:center; gap:14px;
+    padding:14px 0; border-bottom:1px solid var(--hairline);
+  }
+  .plan-row:last-child{border-bottom:none;}
+  .plan-rank{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--brown-300);}
+  .plan-name{font-size:14px; font-weight:600; color:var(--brown-900);}
+  .plan-meta{font-size:12px; color:var(--brown-500); margin-top:2px;}
+  .plan-rev{font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:600; text-align:right;}
+  .pill{
+    font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:20px; letter-spacing:0.02em;
+  }
+  .pill-purple{background:var(--purple-tint); color:var(--purple-deep);}
+  .pill-gold{background:#F6ECD7; color:var(--gold);}
+
+  .trainer-row{
+    display:grid; grid-template-columns:34px 1fr 90px 70px; align-items:center; gap:14px;
+    padding:14px 0; border-bottom:1px solid var(--hairline);
+  }
+  .trainer-row:last-child{border-bottom:none;}
+  .trainer-initials{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--purple-tint); color:var(--purple-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:12.5px;
+  }
+  .trainer-name{font-size:13.5px; font-weight:600;}
+  .trainer-meta{font-size:11.5px; color:var(--brown-500); margin-top:1px;}
+  .trainer-bar-track{background:var(--cream-deep); border-radius:2px; height:8px; overflow:hidden;}
+  .trainer-bar-fill{height:100%; background:var(--gold-soft); border-radius:2px;}
+  .trainer-score{font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:600; text-align:right;}
+
+  /* ---------- ACTIVITY INSIGHTS ---------- */
+  .insight-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;
+  }
+  .insight-card{padding:22px;}
+  .insight-card .label{font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--brown-500); font-weight:600; margin-bottom:12px;}
+  .insight-card .big{font-family:'Fraunces',serif; font-size:26px; font-weight:500; margin-bottom:6px;}
+  .insight-card .desc{font-size:12px; color:var(--brown-500); line-height:1.5;}
+  .bars-mini{display:flex; align-items:flex-end; gap:4px; height:44px; margin-top:14px;}
+  .bars-mini .b{flex:1; background:var(--purple-tint); border-radius:2px 2px 0 0;}
+  .bars-mini .b.peak{background:var(--purple);}
+
+  /* ---------- AT RISK ---------- */
+  .risk-section{
+    background:var(--brown-900);
+    color:var(--cream);
+    border-radius:6px;
+    padding:40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .risk-section::before{
+    content:"";
+    position:absolute; top:-40%; right:-8%;
+    width:340px; height:340px;
+    border:1px solid rgba(244,239,228,0.08);
+    border-radius:50%;
+  }
+  .risk-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:26px; position:relative;}
+  .risk-head .kicker{color:var(--gold-soft); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; font-weight:700; margin-bottom:8px;}
+  .risk-head h2{font-family:'Fraunces',serif; font-size:26px; font-weight:500;}
+  .risk-head p{font-size:13px; color:rgba(244,239,228,0.6); max-width:340px; text-align:right;}
+  .risk-list{display:flex; flex-direction:column; gap:1px; background:rgba(244,239,228,0.1); border-radius:4px; overflow:hidden; position:relative;}
+  .risk-row{
+    display:grid; grid-template-columns:44px 1.4fr 1fr 1.6fr auto; align-items:center; gap:18px;
+    background:#332920; padding:18px 20px;
+  }
+  .risk-score{
+    width:40px; height:40px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;
+    border:2px solid;
+  }
+  .risk-score.high{border-color:#C97B63; color:#E39C86;}
+  .risk-score.med{border-color:var(--gold-soft); color:var(--gold-soft);}
+  .risk-name{font-size:14px; font-weight:600;}
+  .risk-name .sub{font-size:11.5px; color:rgba(244,239,228,0.5); font-weight:400; margin-top:2px;}
+  .risk-flag{font-size:12px; color:rgba(244,239,228,0.65);}
+  .risk-action{font-size:12.5px; color:var(--gold-soft); font-weight:600;}
+  .risk-btn{
+    background:transparent; border:1px solid rgba(244,239,228,0.3); color:var(--cream);
+    padding:8px 14px; border-radius:3px; font-size:12px; font-weight:600; cursor:pointer;
+    white-space:nowrap;
+    transition:all .15s;
+  }
+  .risk-btn:hover{background:var(--cream); color:var(--brown-900); border-color:var(--cream);}
+
+  /* ---------- TRANSACTIONS ---------- */
+  table.tx{width:100%; border-collapse:collapse;}
+  table.tx th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--brown-500);
+    font-weight:600; padding:0 20px 14px; border-bottom:1px solid var(--hairline);
+  }
+  table.tx td{
+    padding:16px 20px; font-size:13.5px; border-bottom:1px solid var(--hairline); color:var(--brown-700);
+  }
+  table.tx tr:last-child td{border-bottom:none;}
+  table.tx td.amt{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--brown-900); text-align:right;}
+  table.tx td.member{font-weight:600; color:var(--brown-900);}
+  .status-dot{width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:7px;}
+  .status-paid{background:var(--green);}
+  .status-pending{background:var(--gold);}
+  .status-failed{background:var(--red);}
+  th.amt-h{text-align:right;}
+
+  /* ---------- CTA BAND ---------- */
+  .cta-band{
+    background:var(--purple-tint);
+    border:1px solid var(--hairline);
+    border-radius:6px;
+    padding:52px 56px;
+    display:flex; justify-content:space-between; align-items:center; gap:40px;
+    position:relative;
+  }
+  .cta-band h2{font-family:'Fraunces',serif; font-weight:500; font-size:28px; color:var(--purple-deep); max-width:480px; letter-spacing:-0.01em;}
+  .cta-band p{font-size:14px; color:var(--brown-500); margin-top:10px; max-width:440px;}
+  .cta-actions{display:flex; gap:14px; flex-shrink:0;}
+
+  footer{
+    border-top:1px solid var(--hairline);
+    padding:36px 0 50px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12.5px; color:var(--brown-500);
+  }
+  footer .foot-links{display:flex; gap:24px;}
+
+  @media (max-width:1100px){
+    .summary-strip{grid-template-columns:repeat(3,1fr);}
+    .summary-cell:nth-child(3){border-right:none;}
+    .charts-grid, .split-grid{grid-template-columns:1fr;}
+    .insight-grid{grid-template-columns:repeat(2,1fr);}
+    nav.links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <span class="brand-name">Ledger</span>
+      <span class="brand-tag">For Gym Owners</span>
+    </div>
+    <nav class="links">
+      <a href="#" class="active">Overview</a>
+      <a href="#growth">Growth</a>
+      <a href="#members">Members</a>
+      <a href="#staff">Staff</a>
+      <a href="#transactions">Transactions</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-ghost btn-sm">Export Report</a>
+      <div class="avatar">JC</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Weekly Business Review · Aug 18–24</div>
+        <h1>Iron & Oak Fitness is up <em>12.4%</em> this month.</h1>
+      </div>
+      <div class="hero-sub">
+        A single view of revenue, retention and staff performance — built for owners who run the numbers, not just the floor.
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="summary-cell hero-cell">
+        <div class="label">Monthly Recurring Revenue</div>
+        <div class="value">$84,260</div>
+        <div class="sub up">▲ 12.4% vs last month</div>
+        <canvas class="sparkline" id="spark-mrr" width="220" height="40"></canvas>
+      </div>
+      <div class="summary-cell">
+        <div class="label">Retention Rate</div>
+        <div class="value">91.2<span style="font-size:16px;">%</span></div>
+        <div class="sub up">▲ 1.8 pts</div>
+      </div>
+      <div class="summary-cell">
+        <div class="label">New Members</div>
+        <div class="value">64</div>
+        <div class="sub up">▲ 9 vs Jul</div>
+      </div>
+      <div class="summary-cell">
+        <div class="label">Member Churn</div>
+        <div class="value">3.1<span style="font-size:16px;">%</span></div>
+        <div class="sub down" style="color:var(--green);">▼ 0.4 pts</div>
+      </div>
+      <div class="summary-cell">
+        <div class="label">Avg. Revenue / Member</div>
+        <div class="value">$118</div>
+        <div class="sub flat">→ steady</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GROWTH CHARTS -->
+  <section id="growth">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Performance</div>
+        <h2>Revenue & membership growth</h2>
+      </div>
+      <p>Twelve-month trailing view across recurring revenue and active membership count.</p>
+    </div>
+    <div class="charts-grid">
+      <div class="card chart-card">
+        <div class="head">
+          <h3>Recurring revenue</h3>
+          <div class="toggle-group">
+            <button class="active">12M</button>
+            <button>6M</button>
+            <button>90D</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="revenueChart"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="head">
+          <h3>Active memberships</h3>
+        </div>
+        <div class="chart-legend" style="margin-bottom:8px;">
+          <span><span class="legend-dot" style="background:var(--purple)"></span>Active</span>
+          <span><span class="legend-dot" style="background:var(--gold-soft)"></span>Frozen</span>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="membershipChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- FUNNEL + PLANS -->
+  <section id="members">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Conversion</div>
+        <h2>Member retention funnel</h2>
+      </div>
+      <p>From first visit to a full year of active membership.</p>
+    </div>
+    <div class="split-grid" style="margin-bottom:56px;">
+      <div class="card funnel-card">
+        <div class="funnel-row">
+          <div class="funnel-label">Trial visits</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:100%"></div></div>
+          <div class="funnel-pct">100%</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">Sign-ups</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:68%"></div></div>
+          <div class="funnel-pct">68%</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">30-day active</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:57%"></div></div>
+          <div class="funnel-pct">57%</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">90-day active</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:44%"></div></div>
+          <div class="funnel-pct">44%</div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">12-month active</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:31%"></div></div>
+          <div class="funnel-pct">31%</div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h3>Top-performing plans</h3>
+        <div class="panel-note">Ranked by monthly revenue contribution</div>
+
+        <div class="plan-row">
+          <div class="plan-rank">01</div>
+          <div>
+            <div class="plan-name">All-Access Unlimited</div>
+            <div class="plan-meta">312 members · $89/mo</div>
+          </div>
+          <span class="pill pill-purple">Best margin</span>
+          <div class="plan-rev">$27,768</div>
+        </div>
+        <div class="plan-row">
+          <div class="plan-rank">02</div>
+          <div>
+            <div class="plan-name">Strength + Coaching</div>
+            <div class="plan-meta">148 members · $139/mo</div>
+          </div>
+          <span class="pill pill-gold">Fastest growth</span>
+          <div class="plan-rev">$20,572</div>
+        </div>
+        <div class="plan-row">
+          <div class="plan-rank">03</div>
+          <div>
+            <div class="plan-name">Off-Peak Access</div>
+            <div class="plan-meta">401 members · $49/mo</div>
+          </div>
+          <span class="pill pill-purple">High volume</span>
+          <div class="plan-rev">$19,649</div>
+        </div>
+        <div class="plan-row">
+          <div class="plan-rank">04</div>
+          <div>
+            <div class="plan-name">Founding Member Legacy</div>
+            <div class="plan-meta">88 members · $79/mo</div>
+          </div>
+          <span class="pill pill-gold">Loyal base</span>
+          <div class="plan-rev">$6,952</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- TRAINER PERFORMANCE + ACTIVITY -->
+  <section id="staff">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Staff</div>
+        <h2>Trainer performance comparison</h2>
+      </div>
+      <p>Composite score across retention of assigned members, session ratings and utilization.</p>
+    </div>
+    <div class="split-grid">
+      <div class="card panel">
+        <h3>This month's ranking</h3>
+        <div class="panel-note">Composite performance score, out of 100</div>
+
+        <div class="trainer-row">
+          <div class="trainer-initials">MR</div>
+          <div><div class="trainer-name">Maya Reyes</div><div class="trainer-meta">142 clients · 97% show rate</div></div>
+          <div class="trainer-bar-track"><div class="trainer-bar-fill" style="width:94%"></div></div>
+          <div class="trainer-score">94</div>
+        </div>
+        <div class="trainer-row">
+          <div class="trainer-initials">DK</div>
+          <div><div class="trainer-name">Daniel Kim</div><div class="trainer-meta">118 clients · 95% show rate</div></div>
+          <div class="trainer-bar-track"><div class="trainer-bar-fill" style="width:89%"></div></div>
+          <div class="trainer-score">89</div>
+        </div>
+        <div class="trainer-row">
+          <div class="trainer-initials">SO</div>
+          <div><div class="trainer-name">Sofia Ortiz</div><div class="trainer-meta">96 clients · 91% show rate</div></div>
+          <div class="trainer-bar-track"><div class="trainer-bar-fill" style="width:83%"></div></div>
+          <div class="trainer-score">83</div>
+        </div>
+        <div class="trainer-row">
+          <div class="trainer-initials">JB</div>
+          <div><div class="trainer-name">Jordan Blake</div><div class="trainer-meta">74 clients · 88% show rate</div></div>
+          <div class="trainer-bar-track"><div class="trainer-bar-fill" style="width:76%"></div></div>
+          <div class="trainer-score">76</div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h3>Member activity insights</h3>
+        <div class="panel-note">Visit patterns across the current week</div>
+        <div class="insight-grid" style="grid-template-columns:1fr 1fr; gap:16px;">
+          <div>
+            <div class="label">Peak hours</div>
+            <div class="big" style="font-size:20px;">5:30–7:30 PM</div>
+            <div class="bars-mini">
+              <div class="b" style="height:30%"></div>
+              <div class="b" style="height:40%"></div>
+              <div class="b" style="height:55%"></div>
+              <div class="b peak" style="height:100%"></div>
+              <div class="b peak" style="height:92%"></div>
+              <div class="b" style="height:60%"></div>
+              <div class="b" style="height:35%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="label">Avg. visits / member</div>
+            <div class="big" style="font-size:20px;">3.4<span style="font-size:13px; color:var(--brown-500);">/wk</span></div>
+            <div class="desc">Up from 3.1 last month — strongest among Strength + Coaching members.</div>
+          </div>
+          <div>
+            <div class="label">Class attendance</div>
+            <div class="big" style="font-size:20px;">78%</div>
+            <div class="desc">Sunrise Yoga and HIIT 45 are running near capacity most weekdays.</div>
+          </div>
+          <div>
+            <div class="label">Dormant (14+ days)</div>
+            <div class="big" style="font-size:20px; color:var(--red);">57</div>
+            <div class="desc">Members with no check-in in two weeks — see at-risk list below.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AT RISK -->
+  <section>
+    <div class="risk-section">
+      <div class="risk-head">
+        <div>
+          <div class="kicker">Attention Needed</div>
+          <h2>At-risk members</h2>
+        </div>
+        <p>Flagged by declining check-ins, expiring cards or unanswered outreach.</p>
+      </div>
+      <div class="risk-list">
+        <div class="risk-row">
+          <div class="risk-score high">82</div>
+          <div class="risk-name">Priya Shah<div class="sub">All-Access Unlimited · joined Feb 2024</div></div>
+          <div class="risk-flag">No visit in 21 days</div>
+          <div class="risk-action">→ Send win-back offer</div>
+          <button class="risk-btn">Reach Out</button>
+        </div>
+        <div class="risk-row">
+          <div class="risk-score high">76</div>
+          <div class="risk-name">Marcus Webb<div class="sub">Off-Peak Access · joined Nov 2023</div></div>
+          <div class="risk-flag">Card expiring in 4 days</div>
+          <div class="risk-action">→ Prompt billing update</div>
+          <button class="risk-btn">Reach Out</button>
+        </div>
+        <div class="risk-row">
+          <div class="risk-score med">61</div>
+          <div class="risk-name">Elena Vasquez<div class="sub">Strength + Coaching · joined May 2025</div></div>
+          <div class="risk-flag">Missed 2 booked sessions</div>
+          <div class="risk-action">→ Offer trainer check-in</div>
+          <button class="risk-btn">Reach Out</button>
+        </div>
+        <div class="risk-row">
+          <div class="risk-score med">58</div>
+          <div class="risk-name">Tom Halligan<div class="sub">All-Access Unlimited · joined Jan 2025</div></div>
+          <div class="risk-flag">Visit frequency down 60%</div>
+          <div class="risk-action">→ Suggest class pairing</div>
+          <button class="risk-btn">Reach Out</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section id="transactions">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Ledger</div>
+        <h2>Recent transactions</h2>
+      </div>
+      <p>Latest billing activity across all membership plans.</p>
+    </div>
+    <div class="card">
+      <table class="tx">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Plan</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th class="amt-h">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="member">Rachel Nguyen</td>
+            <td>All-Access Unlimited</td>
+            <td>Aug 24, 2026</td>
+            <td><span class="status-dot status-paid"></span>Paid</td>
+            <td class="amt">$89.00</td>
+          </tr>
+          <tr>
+            <td class="member">Devon Walsh</td>
+            <td>Strength + Coaching</td>
+            <td>Aug 24, 2026</td>
+            <td><span class="status-dot status-paid"></span>Paid</td>
+            <td class="amt">$139.00</td>
+          </tr>
+          <tr>
+            <td class="member">Grace Liu</td>
+            <td>Off-Peak Access</td>
+            <td>Aug 23, 2026</td>
+            <td><span class="status-dot status-pending"></span>Pending</td>
+            <td class="amt">$49.00</td>
+          </tr>
+          <tr>
+            <td class="member">Marcus Webb</td>
+            <td>Off-Peak Access</td>
+            <td>Aug 23, 2026</td>
+            <td><span class="status-dot status-failed"></span>Failed</td>
+            <td class="amt">$49.00</td>
+          </tr>
+          <tr>
+            <td class="member">Amara Johnson</td>
+            <td>Founding Member Legacy</td>
+            <td>Aug 22, 2026</td>
+            <td><span class="status-dot status-paid"></span>Paid</td>
+            <td class="amt">$79.00</td>
+          </tr>
+          <tr>
+            <td class="member">Leo Fischer</td>
+            <td>All-Access Unlimited</td>
+            <td>Aug 22, 2026</td>
+            <td><span class="status-dot status-paid"></span>Paid</td>
+            <td class="amt">$89.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="cta-band">
+      <div>
+        <h2>Know your numbers before your next board meeting.</h2>
+        <p>Connect your billing and access-control systems and get a full business review within 24 hours.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="#" class="btn btn-primary">Start Free Trial</a>
+        <a href="#" class="btn btn-ghost">Book a Demo</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Ledger Analytics, Inc.</span>
+    <div class="foot-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Support</a>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  const purple = '#6E5A82';
+  const purpleDeep = '#4B3A5C';
+  const gold = '#D9B26A';
+  const brown = '#4A3D32';
+  const hairline = '#DCD1BC';
+
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = brown;
+
+  // sparkline
+  const sparkCtx = document.getElementById('spark-mrr').getContext('2d');
+  new Chart(sparkCtx, {
+    type: 'line',
+    data: {
+      labels: Array(12).fill(''),
+      datasets: [{
+        data: [58,60,61,63,65,64,68,71,73,76,80,84],
+        borderColor: purpleDeep,
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.35,
+        fill: true,
+        backgroundColor: 'rgba(110,90,130,0.08)'
+      }]
+    },
+    options: {
+      responsive:false,
+      plugins:{legend:{display:false}, tooltip:{enabled:false}},
+      scales:{x:{display:false}, y:{display:false}}
+    }
+  });
+
+  // revenue chart
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],
+      datasets: [{
+        label: 'MRR',
+        data: [58200,60100,61400,63500,65200,64100,68400,71200,73600,76800,80100,84260],
+        backgroundColor: purple,
+        borderRadius: 3,
+        maxBarThickness: 30
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#2A2119', padding:10, titleFont:{size:12}, bodyFont:{size:12},
+          callbacks:{label: c => ' $' + c.raw.toLocaleString()}}},
+      scales:{
+        x:{grid:{display:false}, ticks:{font:{size:11}}},
+        y:{grid:{color:hairline}, ticks:{font:{size:11}, callback:v => '$'+(v/1000)+'k'}, border:{display:false}}
+      }
+    }
+  });
+
+  // membership chart
+  new Chart(document.getElementById('membershipChart'), {
+    type: 'line',
+    data: {
+      labels: ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],
+      datasets: [
+        {
+          label:'Active',
+          data: [742,758,771,780,795,802,824,841,858,879,901,932],
+          borderColor: purpleDeep, backgroundColor:'rgba(75,58,92,0.08)',
+          fill:true, tension:0.3, pointRadius:0, borderWidth:2.5
+        },
+        {
+          label:'Frozen',
+          data: [28,31,26,34,40,38,30,27,24,22,20,18],
+          borderColor: gold, backgroundColor:'rgba(217,178,106,0.12)',
+          fill:true, tension:0.3, pointRadius:0, borderWidth:2
+        }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#2A2119', padding:10, titleFont:{size:12}, bodyFont:{size:12}}},
+      scales:{
+        x:{grid:{display:false}, ticks:{font:{size:11}}},
+        y:{grid:{color:hairline}, ticks:{font:{size:11}}, border:{display:false}}
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
